@@ -59,10 +59,15 @@ pairs with their sizes in MB sorted largest-first, and prompts you to choose):
 | `--scan-limit-mb` | Max MB to scan during interactive discovery (default: `256`; `0` for full scan) |
 | `--progress-interval` | Seconds between progress updates during extraction (default: `1.0`; `0` to disable) |
 
-### 3. Convert `.m4s` to `.mp4`
+### 3. Convert the video and audio streams to a single `.mp4` output file:
 
 ```bash
-ffmpeg -i control.resi.io.har.m4s -c copy output.mp4
+ffmpeg \
+  -i control.resi.io.har.<uuid>.stream0.m4s \
+  -i control.resi.io.har.<uuid>.stream2.m4s \
+  -c:v copy \
+  -c:a copy \
+  output.mp4
 ```
 
 All done!
