@@ -6,6 +6,7 @@ to `.mp4`.
 
 ## Requirements
 
+- Google Chrome web browser
 - Python 3
 - [`ffmpeg`](https://ffmpeg.org/) (for converting `.m4s` to `.mp4`)
 
@@ -13,23 +14,32 @@ to `.mp4`.
 
 ### 1. Capture the Video Stream in Chrome
 
-1. Open **Developer Tools** in Chrome and select the **Network** tab.
-2. Navigate to a webplayer page.
-3. Click the gear, set quality to 720p
-4. Start playing the video.
-5. Switch to the **Console** tab in Developer Tools and run:
+1. Decide on a capture method. There are two supported ways to capture using Chrome:
+  1. Let Chrome cache the data and then export a .har file after the video has
+     fully streamed. This sometimes does not work if the video is very large
+     (multiple GB / 30 minutes+ of high-resolution video).
+  2. Start a network capture before the video has started playing.
+     * Note that if you use this method, you should not use the browser for
+       other activities, or sensitive information could end up in the capture.
+2. Open **Developer Tools** in Chrome and select the **Network** tab.
+3. If using the network capture method (skip this step if using the .har
+   method), open `chrome://net-export/` and select **"Include raw bytes"**,
+   then start the capture.
+4. Navigate to a webplayer page.
+5. Click the gear, set quality to 720p.
+6. Start playing the video.
+7. Switch to the **Console** tab in Developer Tools and run:
    ```javascript
    document.getElementById('resi-video').playbackRate = 16;
    ```
    This increases playback speed to 16x. Let the video stream until the end
    (about 4 minutes for a 1-hour video).
-6. Return to the **Network** tab, click the **Export HAR** button, and save the
-   `.har` file.
-
-   (Sometimes if the .har is too big, Chrome will not be able to save it. You
-   can either pick a lower quality to reduce the size, or capture via
-   `chrome://net-export/` with **"Include raw bytes"** enabled and pass the
-   resulting `chrome-net-export-log.json` to `extract_video.py`.)
+8. To get a .har file, return to the **Network** tab, click the **Export HAR**
+   button, and save the `.har` file.
+   * If the `.har` file is empty, you'll need to try again using the network
+     capture method.
+9. If using the network capture method, go to `chrome://net-export/` and stop
+   the capture.
 
 ### 2. Extract the `.m4s` Stream
 
@@ -46,6 +56,8 @@ pairs with their sizes in MB sorted largest-first, and prompts you to choose):
 ./extract_video.py control.resi.io.har --uuid <UUID> --stream 0 -o output.m4s
 ```
 
+resi.io streams generally use stream0 for video, and stream2 for audio.
+
 #### CLI Options
 
 | Option | Description |
@@ -59,7 +71,7 @@ pairs with their sizes in MB sorted largest-first, and prompts you to choose):
 | `--scan-limit-mb` | Max MB to scan during interactive discovery (default: `256`; `0` for full scan) |
 | `--progress-interval` | Seconds between progress updates during extraction (default: `1.0`; `0` to disable) |
 
-### 3. Convert the video and audio streams to a single `.mp4` output file:
+### 3. Convert the `.m4s` video and audio streams to a single `.mp4` output file:
 
 ```bash
 ffmpeg \
