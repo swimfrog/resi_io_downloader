@@ -15,12 +15,12 @@ to `.mp4`.
 ### 1. Capture the Video Stream in Chrome
 
 1. Decide on a capture method. There are two supported ways to capture using Chrome:
-  1. Let Chrome cache the data and then export a .har file after the video has
-     fully streamed. This sometimes does not work if the video is very large
-     (multiple GB / 30 minutes+ of high-resolution video).
-  2. Start a network capture before the video has started playing.
-     * Note that if you use this method, you should not use the browser for
-       other activities, or sensitive information could end up in the capture.
+   1. Let Chrome cache the data and then export a .har file after the video has
+      fully streamed. This sometimes does not work if the video is very large
+      (multiple GB / 30 minutes+ of high-resolution video).
+   2. Start a network capture before the video has started playing.
+      * Note that if you use this method, you should not use the browser for
+        other activities, or sensitive information could end up in the capture.
 2. Open **Developer Tools** in Chrome and select the **Network** tab.
 3. If using the network capture method (skip this step if using the .har
    method), open `chrome://net-export/` and select **"Include raw bytes"**,
